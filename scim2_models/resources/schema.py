@@ -371,8 +371,14 @@ class Schema(Resource[Any]):
     @field_validator("id")
     @classmethod
     def _urn_id(cls, value: str) -> str:
-        """Ensure that schema ids are URI, as defined in RFC7643 §7."""
-        return str(Url(value))
+        """Ensure that schema ids are URI, as defined in RFC7643 §7.
+
+        Apart from surrounding spaces, the id is kept as it was given, since Url
+        rewrites some URIs, and the other resources designate the schema by its
+        exact id.
+        """
+        Url(value)
+        return value.strip()
 
     def get_attribute(self, attribute_name: str) -> Attribute | None:
         """Find an attribute by its name."""

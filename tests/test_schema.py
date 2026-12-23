@@ -123,3 +123,28 @@ def test_get_attribute_attribute(load_sample):
 
     attribute["value"].mutability = Mutability.read_write
     assert attribute.sub_attributes[0].mutability == Mutability.read_write
+
+
+@pytest.mark.parametrize(
+    "uri",
+    [
+        "http://example.com",
+        "https://EXAMPLE.com/schemas/User",
+        "https://example.com:443/schemas/User",
+        "urn:example:2.0:User",
+    ],
+)
+def test_uri_ids_are_kept_as_given(uri):
+    """The id is an identifier, so it is not normalized."""
+    schema = Schema.model_validate({"id": uri, "name": "User"})
+    assert schema.id == uri
+
+
+def test_uri_ids_are_stripped():
+    schema = Schema.model_validate({"id": " urn:example:2.0:User\n", "name": "User"})
+    assert schema.id == "urn:example:2.0:User"
+
+
+def test_a_null_id_is_a_validation_error():
+    with pytest.raises(ValidationError):
+        Schema.model_validate({"id": None, "name": "User"})
