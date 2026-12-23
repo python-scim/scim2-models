@@ -220,6 +220,10 @@ class _Evaluator(FilterVisitor[bool]):
         expected = coerce_value(resolved, node.value, node.op)
         actual = self._read(resolved)
 
+        # RFC7643 §2.5 makes an empty array an unassigned value, as null is.
+        if actual == []:
+            actual = None
+
         if not isinstance(actual, list):
             return _compare(actual, expected, node.op, resolved)
 

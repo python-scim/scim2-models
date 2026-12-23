@@ -596,6 +596,26 @@ def test_negated_comparison_against_a_multi_valued_attribute_is_universal(
     assert ScimFilter[UserWithExtension](expression).match(user) is expected
 
 
+@pytest.mark.parametrize("emails", [None, []])
+@pytest.mark.parametrize(
+    ("expression", "expected"),
+    [
+        ("emails eq null", True),
+        ("emails ne null", False),
+        ("emails.type eq null", True),
+        ("emails.type ne null", False),
+        ('emails.type eq "work"', False),
+        ('emails.type ne "work"', True),
+    ],
+)
+def test_an_empty_array_is_compared_as_an_unassigned_value(
+    emails, expression, expected
+):
+    """RFC7643 §2.5 considers null and an empty array equivalent."""
+    user = User(user_name="x", emails=emails)
+    assert ScimFilter[User](expression).match(user) is expected
+
+
 def test_presence_of_a_multi_valued_sub_attribute(user):
     assert ScimFilter[UserWithExtension]("emails.value pr").match(user)
 
