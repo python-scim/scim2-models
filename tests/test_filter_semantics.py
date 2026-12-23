@@ -366,6 +366,12 @@ def test_a_value_selection_evaluated_against_a_model_names_the_whole_attribute()
     )
 
 
+def test_an_operand_with_a_lone_surrogate_is_rejected():
+    """JSON can escape a lone surrogate, which no URI can hold."""
+    with pytest.raises(InvalidFilterException, match="is not valid for attribute"):
+        ScimFilter[User](r'photos.value eq "\ud800"')
+
+
 def test_a_substring_operand_is_not_coerced():
     """``co``, ``sw`` and ``ew`` match a fragment, not a whole value.
 
