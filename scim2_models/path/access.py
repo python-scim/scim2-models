@@ -136,20 +136,24 @@ class _SameValue:
             return object()
 
     def new_values(self, current: list[Any], entries: list[Any]) -> list[Any]:
-        """Return the entries that are not among the current values.
+        """Return the entries that are not among the current values, each once.
 
         Keys spare comparing each entry to every current value. A value that
         cannot be hashed is compared pair by pair instead.
         """
+        new: list[Any] = []
         try:
             keys = {self._key(item) for item in current}
-            return [entry for entry in entries if self._key(entry) not in keys]
+            for entry in entries:
+                if (key := self._key(entry)) not in keys:
+                    keys.add(key)
+                    new.append(entry)
         except TypeError:
-            return [
-                entry
-                for entry in entries
-                if not any(self(item, entry) for item in current)
-            ]
+            new = []
+            for entry in entries:
+                if not any(self(item, entry) for item in (*current, *new)):
+                    new.append(entry)
+        return new
 
 
 def _require_field(model: type[BaseModel], name: str, path: str) -> str:

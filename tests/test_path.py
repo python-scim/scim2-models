@@ -9,6 +9,7 @@ import pytest
 from scim2_models import URN
 from scim2_models import AttributeBinding
 from scim2_models import CaseExact
+from scim2_models import ComplexAttribute
 from scim2_models import Email
 from scim2_models import EnterpriseUser
 from scim2_models import Error
@@ -1911,3 +1912,31 @@ def test_comparable_leaves_other_values_unchanged():
     """Only strings have a comparison form of their own."""
     binding = Path[User]("active").resolve()
     assert binding.comparable(True) is True
+
+
+def test_set_add_list_repeating_a_value():
+    """A value repeated in the added list is only added once."""
+    group = Group(display_name="Guides", members=[{"value": "1"}])
+
+    assert Path("members").set(
+        group, [{"value": "2"}, {"value": "2"}, {"value": "1"}], is_add=True
+    )
+    assert [member.value for member in group.members] == ["1", "2"]
+
+
+def test_set_add_list_repeating_an_unhashable_value():
+    """A repeated value is only added once, even when it cannot be hashed."""
+
+    class Tag(ComplexAttribute):
+        value: Any | None = None
+
+    class Tagged(Resource[Any]):
+        __schema__ = URN("urn:example:2.0:Tagged")
+        tags: list[Tag] | None = None
+
+    tagged = Tagged(tags=[{"value": ["a"]}])
+
+    assert Path("tags").set(
+        tagged, [{"value": ["b"]}, {"value": ["b"]}, {"value": ["a"]}], is_add=True
+    )
+    assert [tag.value for tag in tagged.tags] == [["a"], ["b"]]
