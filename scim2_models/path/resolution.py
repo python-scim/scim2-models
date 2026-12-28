@@ -7,6 +7,7 @@ from typing import Any
 from typing import cast
 from typing import get_args
 
+from pydantic import EmailStr
 from pydantic import TypeAdapter
 from pydantic import ValidationError
 
@@ -457,7 +458,9 @@ def coerce_value(
 
     The substring operators are exempt, since they match a fragment rather than
     a whole value: ``emails[value co "example"]`` is a legitimate filter even
-    though ``"example"`` is not a valid email address on its own.
+    though ``"example"`` is not a valid email address on its own. So are the
+    ordering operators on strings, whose operand is a bound rather than a value
+    of the attribute: ``emails[value ge "m"]``.
 
     :param resolved: The attribute the value is compared against.
     :param value: The raw value read from the filter.
@@ -479,6 +482,13 @@ def coerce_value(
         return value
 
     if not isclass(target_type) or issubclass(target_type, BaseModel):
+        return value
+
+    if (
+        op in ORDERING_OPERATORS
+        and isinstance(value, str)
+        and issubclass(target_type, (str, EmailStr))
+    ):
         return value
 
     if isinstance(value, target_type) and not issubclass(target_type, bytes):

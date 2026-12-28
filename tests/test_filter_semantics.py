@@ -378,6 +378,30 @@ def test_a_substring_operand_is_not_coerced():
     assert ScimFilter[User]('emails[value ew ".com"]').match(user)
 
 
+@pytest.mark.parametrize(
+    ("expression", "expected"),
+    [
+        ('emails.value ge "b"', True),
+        ('emails[value lt "b"]', False),
+        ('photos.value gt "https"', True),
+        ('photos.value le "https"', False),
+    ],
+)
+def test_an_ordering_operand_is_not_coerced_on_a_string(expression, expected):
+    """A bound is no email address or URI, but still orders the strings that are."""
+    user = User(
+        user_name="x",
+        emails=[{"value": "bjensen@example.com"}],
+        photos=[{"value": "https://example.com/photo"}],
+    )
+    assert ScimFilter[User](expression).match(user) is expected
+
+
+def test_an_ordering_operand_that_is_not_a_string_is_rejected():
+    with pytest.raises(InvalidFilterException, match="is not valid for attribute"):
+        ScimFilter[User]("emails.value gt 3")
+
+
 def test_a_null_operand_is_left_alone():
 
     resolved = _resolve_attr_path(User, AttrPath("userName"))
