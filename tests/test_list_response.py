@@ -609,3 +609,62 @@ def test_total_results_not_required_when_response_has_a_cursor(cursor_field):
         payload, scim_ctx=Context.RESOURCE_QUERY_RESPONSE
     )
     assert response.total_results is None
+
+
+@pytest.mark.parametrize(
+    "resource",
+    [
+        {"schemas": None, "id": "foobar"},
+        {"schemas": 5, "id": "foobar"},
+        {"schemas": "foobar", "id": "foobar"},
+        "foobar",
+        5,
+        ["foobar"],
+    ],
+)
+def test_malformed_entry_of_a_union_is_a_validation_error(resource):
+    """An entry whose type cannot be read fails the validation, as it does without a union."""
+    payload = {
+        "schemas": ["urn:ietf:params:scim:api:messages:2.0:ListResponse"],
+        "totalResults": 1,
+        "Resources": [resource],
+    }
+    with pytest.raises(ValidationError):
+        ListResponse[User | Group].model_validate(
+            payload, scim_ctx=Context.RESOURCE_QUERY_RESPONSE
+        )
+
+
+def test_schemas_of_an_entry_of_a_union_is_case_insensitive():
+    """RFC7643 §2.1 makes attribute names case-insensitive, 'schemas' included."""
+    payload = {
+        "schemas": ["urn:ietf:params:scim:api:messages:2.0:ListResponse"],
+        "totalResults": 1,
+        "Resources": [
+            {
+                "Schemas": ["urn:ietf:params:scim:schemas:core:2.0:Group"],
+                "id": "foobar",
+                "displayName": "Tour Guides",
+            }
+        ],
+    }
+    response = ListResponse[User | Group].model_validate(
+        payload, scim_ctx=Context.RESOURCE_QUERY_RESPONSE
+    )
+    assert isinstance(response.resources[0], Group)
+
+
+@pytest.mark.parametrize("collection", [list, tuple, set])
+def test_schemas_of_an_entry_of_a_union_can_be_any_collection(collection):
+    """Python input is validated as leniently as it is without a union."""
+    payload = {
+        "totalResults": 1,
+        "Resources": [
+            {
+                "schemas": collection(["urn:ietf:params:scim:schemas:core:2.0:Group"]),
+                "id": "foobar",
+            }
+        ],
+    }
+    response = ListResponse[User | Group].model_validate(payload)
+    assert isinstance(response.resources[0], Group)

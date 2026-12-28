@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from collections.abc import Iterable
 from inspect import isclass
 from typing import Annotated
 from typing import Any
@@ -17,6 +18,7 @@ from scim2_models.resources.resource import Resource
 from ..base import BaseModel
 from ..scim_object import ScimObject
 from ..utils import UNION_TYPES
+from ..utils import _normalize_attribute_name
 
 
 class Message(ScimObject):
@@ -45,7 +47,18 @@ def _create_schema_discriminator(
             return None
 
         if isinstance(payload, dict):
-            payload_schemas = payload.get("schemas", [])
+            payload_schemas = next(
+                (
+                    value
+                    for name, value in payload.items()
+                    if _normalize_attribute_name(name) == "schemas"
+                ),
+                None,
+            )
+            if not isinstance(payload_schemas, Iterable):
+                return None
+        elif not isinstance(payload, ScimObject):
+            return None
         else:
             # An instance asserts its type by its class.
             schema = getattr(type(payload), "__schema__", None)
