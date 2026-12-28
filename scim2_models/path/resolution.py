@@ -486,7 +486,7 @@ def coerce_value(
 
     try:
         return TypeAdapter(annotated_type).validate_python(value)
-    except ValidationError as exc:
+    except (ValidationError, UnicodeError) as exc:
         raise InvalidFilterException(
             detail=f"value {value!r} is not valid for attribute '{resolved.urn}'"
         ) from exc
