@@ -17,10 +17,18 @@ def test_urn_syntax_valid_urns():
         URN(urn)
 
 
+@pytest.mark.parametrize("scheme", ["URN", "UrN"])
+def test_urn_scheme_is_case_insensitive(scheme):
+    """Validate the scheme independently of case without rewriting the value."""
+    value = f"{scheme}:Example:Resource"
+    assert URN(value) == value
+
+
 def test_urn_syntax_invalid_urns():
     """Test that invalid SCIM URN paths are rejected."""
     invalid_urns = [
         ("not_an_urn", "does not start with urn:"),
+        ("URN:invalid", "at least 3 parts"),
         ("urn:invalid", "at least 3 parts"),
     ]
 

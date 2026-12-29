@@ -171,6 +171,32 @@ the extension as the resource type parameter, then access its values through the
    >>> user.model_dump()["urn:example:schemas:extension:pet:2.0:User"]["petName"]
    'Mochi'
 
+An extension can also use a UUID URN. The ``urn:`` scheme is case-insensitive
+(:rfc:`RFC8141 §3 <8141#section-3>`). :class:`~scim2_models.URN` preserves the
+spelling you supply. Use that spelling for the extension key in the payload:
+
+.. doctest::
+
+   >>> class PetProfile(Extension):
+   ...     __schema__ = URN("urn:uuid:627265e8-d95d-41c5-ada9-14212ce6cdb4")
+   ...     pet_name: str | None = None
+   ...
+   >>> key = str(PetProfile.__schema__)
+   >>> payload = {
+   ...     "schemas": [str(User.__schema__), key],
+   ...     key: {"petName": "Mochi"},
+   ... }
+   >>> owner = User[PetProfile].model_validate(payload)
+   >>> owner[key + ":petName"]
+   'Mochi'
+   >>> key in owner.model_dump()["schemas"]
+   True
+   >>> owner.model_dump()[key]
+   {'petName': 'Mochi'}
+
+Use the full attribute path as above: a bare UUID URN is not a SCIM
+attribute path.
+
 An extension is optional unless the parameter says otherwise. Annotate it with
 :attr:`Required.true <scim2_models.Required.true>` for a resource type that declares the
 extension required, as :rfc:`RFC7643 §6 <7643#section-6>` allows. A creation or a replacement
