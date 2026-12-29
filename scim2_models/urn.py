@@ -28,7 +28,7 @@ class URN(str):
     @classmethod
     def _check_syntax(cls, path: str) -> None:
         """Check that a string is a URN, and raise ValueError otherwise."""
-        if not path.startswith("urn:"):
+        if path[:4].lower() != "urn:":
             raise ValueError("The URN does not start with urn:")
 
         urn_segments = path.split(":")
