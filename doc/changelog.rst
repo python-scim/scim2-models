@@ -1,6 +1,13 @@
 Changelog
 =========
 
+[0.12.8] - Unreleased
+---------------------
+
+Fixed
+^^^^^
+- :meth:`~scim2_models.Resource.from_schema` keeps the standard ``meta`` attribute when the schema lists it.
+
 [0.12.7] - 2026-11-26
 ---------------------
 
