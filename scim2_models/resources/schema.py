@@ -106,9 +106,17 @@ def _python_attributes(
         named[attr.name.lower()] = attr.name
         declared.append(attr)
 
+    # RFC7643 §3.1: a schema may list common attributes for backward
+    # compatibility, but the standard definition of 'meta' takes precedence.
+    # Compute the field names first so that collisions are still detected.
     return {
         field_name: attr._to_python(depth)
         for field_name, attr in zip(_field_names(declared, base), declared, strict=True)
+        if not (
+            depth == 0
+            and issubclass(base, Resource)
+            and (attr.name or "").lower() == "meta"
+        )
     }
 
 
