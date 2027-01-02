@@ -1,6 +1,13 @@
 Changelog
 =========
 
+[0.12.8] - Unreleased
+---------------------
+
+Added
+^^^^^
+- :class:`scim2_models.ServiceProviderConfig` supports the optional ``securityEvents`` attribute defined by :rfc:`RFC 9967 §4 <9967#section-4>`.
+
 [0.12.7] - 2026-11-26
 ---------------------
 
