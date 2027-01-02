@@ -48,3 +48,6 @@ and the registry gathering them.
 
 .. autoclass:: scim2_models.Pagination
    :members:
+
+.. autoclass:: scim2_models.SecurityEvents
+   :members:

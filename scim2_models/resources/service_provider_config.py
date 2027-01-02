@@ -1,5 +1,7 @@
+from enum import StrEnum
 from typing import Annotated
 from typing import Any
+from typing import Self
 
 from pydantic import field_validator
 
@@ -128,6 +130,34 @@ class AuthenticationScheme(ComplexAttribute):
     address."""
 
 
+class SecurityEvents(ComplexAttribute):
+    class AsyncRequest(StrEnum):
+        """Asynchronous request support of :rfc:`RFC 9967 §4 <9967#section-4>`."""
+
+        none = "none"
+        """Asynchronous SCIM requests are not supported."""
+
+        long_ = "long"
+        """The server completes requests asynchronously at its own discretion."""
+
+        request = "request"
+        """The server completes requests asynchronously when requested by the client."""
+
+        @classmethod
+        def _missing_(cls, value: Any) -> Self:
+            if isinstance(value, str):
+                for member in cls:
+                    if member.value.lower() == value.lower():
+                        return member
+            raise ValueError(f"{value} is not a valid asynchronous request value")
+
+    async_request: Annotated[AsyncRequest | None, Mutability.read_only] = None
+    """A case-insensitive string value specifying support for asynchronous SCIM requests. Possible values are "none", "long" and "request"."""
+
+    event_uris: Annotated[list[str] | None, Mutability.read_only] = None
+    """The SET Event URIs defined by RFC 8417 that the server is capable of generating and delivering via a SET Stream."""
+
+
 class ServiceProviderConfig(Resource[Any]):
     __schema__ = URN("urn:ietf:params:scim:schemas:core:2.0:ServiceProviderConfig")
 
@@ -176,3 +206,6 @@ class ServiceProviderConfig(Resource[Any]):
 
     pagination: Annotated[Pagination | None, Mutability.read_only] = None
     """A complex type that specifies pagination configuration options."""
+
+    security_events: Annotated[SecurityEvents | None, Mutability.read_only] = None
+    """A complex type that specifies the available capabilities related to asynchronous Security Events defined by RFC 9967 section 4. When absent, the service provider does not support Security Events or is not currently configured for them."""

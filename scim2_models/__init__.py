@@ -87,6 +87,7 @@ from .resources.service_provider_config import ETag
 from .resources.service_provider_config import Filter
 from .resources.service_provider_config import Pagination
 from .resources.service_provider_config import Patch
+from .resources.service_provider_config import SecurityEvents
 from .resources.service_provider_config import ServiceProviderConfig
 from .resources.service_provider_config import Sort
 from .resources.user import Address
@@ -196,6 +197,7 @@ __all__ = [
     "SearchRequest",
     "SearchRequestContext",
     "SearchResponseContext",
+    "SecurityEvents",
     "SensitiveException",
     "ServiceProviderConfig",
     "Sort",
